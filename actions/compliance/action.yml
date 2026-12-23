@@ -16,3 +16,18 @@ runs:
         online-audits: false
     - name: Run REUSE compliance check
       uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+    - name: Check repository license
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      with:
+        script: |
+          const { data } = await github.rest.licenses.getForRepo({
+            ...context.repo,
+            ref: context.sha,
+          });
+
+          const spdx = data.license?.spdx_id;
+          core.info(`Detected license: ${spdx ?? "none"}`);
+
+          if (spdx !== "Apache-2.0") {
+            core.setFailed(`Expected Apache-2.0, got ${spdx ?? "none"}`);
+          }
